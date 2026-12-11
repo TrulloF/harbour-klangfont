@@ -7,6 +7,15 @@ import "pages"
 ApplicationWindow {
     id: app
 
+    property bool coverActive
+
+    // channel meters only while something shows them
+    Binding {
+        target: klangfont
+        property: "visualize"
+        value: Qt.application.state === Qt.ApplicationActive || app.coverActive
+    }
+
     function formatTime(seconds) {
         var s = Math.max(0, Math.floor(seconds))
         var m = Math.floor(s / 60)
@@ -30,7 +39,7 @@ ApplicationWindow {
         canControl: true
         canPlay: klangfont.playlist.length > 0 && klangfont.state !== 1
         canPause: klangfont.state === 1
-        canGoNext: klangfont.currentIndex + 1 < klangfont.playlist.length || klangfont.repeat
+        canGoNext: klangfont.currentIndex + 1 < klangfont.playlist.length || klangfont.repeat || klangfont.shuffle
         canGoPrevious: klangfont.currentIndex >= 0
         canSeek: false
         playbackStatus: klangfont.state === 1 ? Mpris.Playing

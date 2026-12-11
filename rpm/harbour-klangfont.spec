@@ -1,13 +1,12 @@
 Name:       harbour-klangfont
 Summary:    MIDI player with SoundFont support based on FluidSynth
-Version:    0.1.0
+Version:    0.5.1
 Release:    1
 Group:      Qt/Qt
 License:    GPLv3
 URL:        https://github.com/TrulloF/harbour-klangfont
 
 Requires:   sailfishsilica-qt5 >= 0.10.9
-Requires:   sailfish-components-pickers-qt5
 Requires:   amber-qml-plugin-mpris
 Requires:   libkeepalive
 # libfluidsynth.so.3 is opened with dlopen; the package comes from SailfishOS:Chum

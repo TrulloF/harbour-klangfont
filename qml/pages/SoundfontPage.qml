@@ -1,6 +1,5 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import Sailfish.Pickers 1.0
 
 Page {
     id: page
@@ -13,6 +12,13 @@ Page {
     function formatSize(bytes) {
         return bytes >= 1073741824 ? (bytes / 1073741824).toFixed(1) + " GB"
              : Math.max(1, Math.round(bytes / 1048576)) + " MB"
+    }
+    function sizeOf(path) {
+        var lib = klangfont.library
+        for (var i = 0; i < lib.length; ++i)
+            if (lib[i].path === path)
+                return page.formatSize(lib[i].size)
+        return ""
     }
 
     ListModel { id: libraryModel }
@@ -33,22 +39,6 @@ Page {
         fillLibrary()
     }
 
-    Component {
-        id: filePicker
-        FilePickerPage {
-            title: qsTr("SoundFont auswählen")
-            nameFilters: ["*.sf2", "*.sf3"]
-            onSelectedContentPropertiesChanged: klangfont.addSoundfont(selectedContentProperties.filePath)
-        }
-    }
-    Component {
-        id: folderPicker
-        FolderPickerDialog {
-            title: qsTr("Ordner mit SoundFonts")
-            onAccepted: klangfont.addFolder(selectedPath)
-        }
-    }
-
     SilicaListView {
         id: list
         anchors.fill: parent
@@ -56,12 +46,13 @@ Page {
 
         PullDownMenu {
             MenuItem {
-                text: qsTr("Ordner hinzufügen")
-                onClicked: pageStack.push(folderPicker)
-            }
-            MenuItem {
-                text: qsTr("SoundFont-Datei hinzufügen")
-                onClicked: pageStack.push(filePicker)
+                text: qsTr("SoundFonts suchen")
+                onClicked: {
+                    var start = klangfont.soundfonts.length > 0
+                            ? klangfont.soundfonts[0].substring(0, klangfont.soundfonts[0].lastIndexOf("/"))
+                            : (libraryModel.count > 0 ? libraryModel.get(0).folder : klangfont.lastFolder)
+                    pageStack.push(Qt.resolvedUrl("BrowserPage.qml"), { soundfonts: true, path: start })
+                }
             }
         }
 
@@ -70,10 +61,12 @@ Page {
 
             PageHeader {
                 title: qsTr("SoundFonts")
+                description: klangfont.loading ? qsTr("Wird geladen …")
+                                               : qsTr("%n aktiv", "", klangfont.soundfonts.length)
             }
 
             SectionHeader {
-                text: qsTr("Aktiv")
+                text: qsTr("Stapel")
             }
 
             Label {
@@ -91,41 +84,72 @@ Page {
 
             Repeater {
                 model: klangfont.soundfonts
-                ListItem {
-                    id: activeItem
+                Item {
                     width: parent.width
-                    contentHeight: Theme.itemSizeSmall
-                    Label {
-                        id: rankLabel
+                    height: card.height + Theme.paddingSmall
+
+                    Rectangle {
+                        id: card
                         x: Theme.horizontalPageMargin
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: (index + 1) + "."
-                        color: Theme.highlightColor
-                    }
-                    Label {
-                        anchors {
-                            left: rankLabel.right
-                            leftMargin: Theme.paddingMedium
-                            right: upButton.left
-                            verticalCenter: parent.verticalCenter
+                        width: parent.width - 2 * x
+                        height: Theme.itemSizeMedium
+                        radius: Theme.paddingMedium
+                        color: Theme.rgba(Theme.highlightBackgroundColor, index === 0 ? 0.18 : 0.08)
+
+                        Rectangle {
+                            id: rank
+                            x: Theme.paddingMedium
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: Theme.iconSizeSmallPlus
+                            height: width
+                            radius: width / 2
+                            color: "transparent"
+                            border.width: 1
+                            border.color: Theme.highlightColor
+                            Label {
+                                anchors.centerIn: parent
+                                text: index + 1
+                                font.pixelSize: Theme.fontSizeExtraSmall
+                                color: Theme.highlightColor
+                            }
                         }
-                        text: page.baseName(modelData)
-                        truncationMode: TruncationMode.Fade
-                        color: Theme.highlightColor
-                    }
-                    IconButton {
-                        id: upButton
-                        anchors { right: removeButton.left; verticalCenter: parent.verticalCenter }
-                        icon.source: "image://theme/icon-m-up"
-                        visible: klangfont.soundfonts.length > 1
-                        enabled: index > 0
-                        onClicked: klangfont.moveSoundfont(index, -1)
-                    }
-                    IconButton {
-                        id: removeButton
-                        anchors { right: parent.right; rightMargin: Theme.paddingSmall; verticalCenter: parent.verticalCenter }
-                        icon.source: "image://theme/icon-m-clear"
-                        onClicked: klangfont.removeSoundfont(index)
+                        Column {
+                            anchors {
+                                left: rank.right
+                                leftMargin: Theme.paddingMedium
+                                right: buttons.left
+                                verticalCenter: parent.verticalCenter
+                            }
+                            Label {
+                                width: parent.width
+                                text: page.baseName(modelData)
+                                color: Theme.highlightColor
+                                truncationMode: TruncationMode.Fade
+                            }
+                            Label {
+                                width: parent.width
+                                text: page.sizeOf(modelData)
+                                font.pixelSize: Theme.fontSizeExtraSmall
+                                color: Theme.secondaryHighlightColor
+                            }
+                        }
+                        Row {
+                            id: buttons
+                            anchors {
+                                right: parent.right
+                                verticalCenter: parent.verticalCenter
+                            }
+                            IconButton {
+                                icon.source: "image://theme/icon-m-up"
+                                visible: klangfont.soundfonts.length > 1
+                                enabled: index > 0
+                                onClicked: klangfont.moveSoundfont(index, -1)
+                            }
+                            IconButton {
+                                icon.source: "image://theme/icon-m-clear"
+                                onClicked: klangfont.removeSoundfont(index)
+                            }
+                        }
                     }
                 }
             }
@@ -140,7 +164,7 @@ Page {
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryHighlightColor
                 visible: libraryModel.count === 0
-                text: qsTr("Ziehe nach unten, um einen Ordner mit SoundFonts hinzuzufügen.")
+                text: qsTr("Ziehe nach unten, um SoundFonts zu suchen.")
             }
         }
 
@@ -148,14 +172,28 @@ Page {
         section.delegate: Item {
             width: list.width
             height: Theme.itemSizeExtraSmall
-            Label {
+            Icon {
+                id: folderIcon
                 x: Theme.horizontalPageMargin
-                width: parent.width - 2 * x
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: Theme.paddingSmall
-                text: section
-                truncationMode: TruncationMode.Elide
-                elide: Text.ElideMiddle
+                anchors.verticalCenter: parent.verticalCenter
+                width: Theme.iconSizeSmall
+                height: width
+                sourceSize { width: Theme.iconSizeSmall; height: Theme.iconSizeSmall }
+                source: "image://theme/icon-m-file-folder"
+                opacity: 0.6
+            }
+            Label {
+                anchors {
+                    left: folderIcon.right
+                    leftMargin: Theme.paddingSmall
+                    right: parent.right
+                    rightMargin: Theme.horizontalPageMargin
+                    verticalCenter: parent.verticalCenter
+                }
+                text: section.indexOf("/run/media/") === 0
+                      ? qsTr("Speicherkarte") + " · " + section.split("/").pop()
+                      : section
+                truncationMode: TruncationMode.Fade
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
             }
@@ -166,10 +204,22 @@ Page {
             contentHeight: Theme.itemSizeMedium
             readonly property bool active: model.rank >= 0
 
-            Column {
+            Icon {
+                id: stateIcon
                 x: Theme.horizontalPageMargin
-                width: parent.width - 2 * x
                 anchors.verticalCenter: parent.verticalCenter
+                source: item.active ? "image://theme/icon-m-acknowledge" : "image://theme/icon-m-file-audio"
+                highlighted: item.active || item.highlighted
+                opacity: item.active ? 1 : 0.5
+            }
+            Column {
+                anchors {
+                    left: stateIcon.right
+                    leftMargin: Theme.paddingMedium
+                    right: parent.right
+                    rightMargin: Theme.horizontalPageMargin
+                    verticalCenter: parent.verticalCenter
+                }
                 Label {
                     width: parent.width
                     text: model.name
@@ -178,7 +228,7 @@ Page {
                 }
                 Label {
                     width: parent.width
-                    text: item.active ? qsTr("%1 · aktiv (%2.)").arg(page.formatSize(model.size)).arg(model.rank + 1)
+                    text: item.active ? qsTr("%1 · Position %2 im Stapel").arg(page.formatSize(model.size)).arg(model.rank + 1)
                                       : page.formatSize(model.size)
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: item.active || item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
@@ -192,12 +242,12 @@ Page {
                     onClicked: klangfont.useOnlySoundfont(model.path)
                 }
                 MenuItem {
-                    text: qsTr("Oben hinzufügen")
+                    text: qsTr("Oben in den Stapel legen")
                     visible: !item.active
                     onClicked: klangfont.addSoundfont(model.path)
                 }
                 MenuItem {
-                    text: qsTr("Nicht mehr verwenden")
+                    text: qsTr("Aus dem Stapel nehmen")
                     visible: item.active
                     onClicked: klangfont.removeSoundfont(model.rank)
                 }

@@ -1,0 +1,274 @@
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+
+// Single-page file browser: folders open in place, so one back swipe
+// always returns to where the browser was opened.
+Page {
+    id: page
+
+    property bool soundfonts: false   // false: MIDI files, true: SoundFonts
+    property string path: klangfont.lastFolder
+    readonly property string parentPath: klangfont.parentFolder(path)
+    property int fileCount: 0
+
+    allowedOrientations: Orientation.All
+
+    function folderName(p) {
+        var places = klangfont.places()
+        for (var i = 0; i < places.length; ++i)
+            if (places[i].path === p)
+                return places[i].name
+        return p.split("/").pop() || p
+    }
+    function formatSize(bytes) {
+        return bytes >= 1048576 ? (bytes / 1048576).toFixed(bytes >= 104857600 ? 0 : 1) + " MB"
+             : Math.max(1, Math.round(bytes / 1024)) + " kB"
+    }
+    function reload() {
+        entries.clear()
+        var list = klangfont.listDirectory(path, soundfonts)
+        var files = 0
+        for (var i = 0; i < list.length; ++i) {
+            entries.append(list[i])
+            if (!list[i].dir)
+                ++files
+        }
+        fileCount = files
+        view.positionViewAtBeginning()
+    }
+    function notify(text) {
+        notice.text = text
+        noticeAnimation.restart()
+    }
+
+    onPathChanged: {
+        reload()
+        if (!soundfonts)
+            klangfont.lastFolder = path
+    }
+    Component.onCompleted: reload()
+
+    ListModel { id: entries }
+
+    SilicaListView {
+        id: view
+        anchors.fill: parent
+        model: entries
+
+        PullDownMenu {
+            Repeater {
+                model: klangfont.places()
+                MenuItem {
+                    text: "→ " + modelData.name
+                    onClicked: page.path = modelData.path
+                }
+            }
+            MenuItem {
+                visible: page.soundfonts
+                text: qsTr("Diesen Ordner zur Bibliothek hinzufügen")
+                enabled: page.fileCount > 0
+                onClicked: {
+                    klangfont.addFolder(page.path)
+                    pageStack.pop()
+                }
+            }
+            MenuItem {
+                visible: !page.soundfonts
+                text: qsTr("Ordner zur Wiedergabeliste hinzufügen")
+                onClicked: {
+                    var files = klangfont.midiFiles(page.path, true)
+                    klangfont.addFiles(files, klangfont.state === 0)
+                    page.notify(qsTr("%n Titel hinzugefügt", "", files.length))
+                }
+            }
+            MenuItem {
+                visible: !page.soundfonts
+                text: qsTr("Diesen Ordner abspielen")
+                enabled: page.fileCount > 0
+                onClicked: {
+                    klangfont.playFolder(page.path, "")
+                    pageStack.pop()
+                }
+            }
+        }
+
+        header: Column {
+            width: view.width
+
+            PageHeader {
+                title: page.folderName(page.path)
+                description: page.soundfonts ? qsTr("SoundFonts suchen") : qsTr("MIDI-Dateien")
+            }
+
+            BackgroundItem {
+                id: upItem
+                width: parent.width
+                visible: page.parentPath.length > 0
+                onClicked: page.path = page.parentPath
+                Icon {
+                    id: upIcon
+                    x: Theme.horizontalPageMargin
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "image://theme/icon-m-up"
+                    highlighted: upItem.highlighted
+                }
+                Label {
+                    anchors {
+                        left: upIcon.right
+                        leftMargin: Theme.paddingMedium
+                        right: parent.right
+                        rightMargin: Theme.horizontalPageMargin
+                        verticalCenter: parent.verticalCenter
+                    }
+                    text: page.folderName(page.parentPath)
+                    color: upItem.highlighted ? Theme.highlightColor : Theme.secondaryColor
+                    truncationMode: TruncationMode.Fade
+                }
+            }
+        }
+
+        delegate: ListItem {
+            id: item
+            contentHeight: model.dir ? Theme.itemSizeSmall : Theme.itemSizeMedium
+
+            Icon {
+                id: icon
+                x: Theme.horizontalPageMargin
+                anchors.verticalCenter: parent.verticalCenter
+                source: model.dir ? "image://theme/icon-m-file-folder"
+                      : page.soundfonts ? "image://theme/icon-m-sounds" : "image://theme/icon-m-file-audio"
+                highlighted: item.highlighted
+            }
+            Column {
+                anchors {
+                    left: icon.right
+                    leftMargin: Theme.paddingMedium
+                    right: parent.right
+                    rightMargin: Theme.horizontalPageMargin
+                    verticalCenter: parent.verticalCenter
+                }
+                Label {
+                    width: parent.width
+                    text: model.dir ? model.name : model.name.replace(/\.[^.]+$/, "")
+                    color: item.highlighted ? Theme.highlightColor : Theme.primaryColor
+                    truncationMode: TruncationMode.Fade
+                }
+                Label {
+                    width: parent.width
+                    visible: !model.dir
+                    text: page.formatSize(model.size)
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: item.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
+                }
+            }
+
+            onClicked: {
+                if (model.dir) {
+                    page.path = model.path
+                } else if (page.soundfonts) {
+                    klangfont.addFolder(page.path)
+                    klangfont.useOnlySoundfont(model.path)
+                    pageStack.pop()
+                } else {
+                    klangfont.playFile(model.path)
+                    pageStack.pop()
+                }
+            }
+
+            menu: ContextMenu {
+                // folders
+                MenuItem {
+                    visible: model.dir && !page.soundfonts
+                    text: qsTr("Abspielen")
+                    onClicked: {
+                        klangfont.playFolder(model.path, "")
+                        pageStack.pop()
+                    }
+                }
+                MenuItem {
+                    visible: model.dir && !page.soundfonts
+                    text: qsTr("Zur Wiedergabeliste hinzufügen")
+                    onClicked: {
+                        var files = klangfont.midiFiles(model.path, true)
+                        klangfont.addFiles(files, klangfont.state === 0)
+                        page.notify(qsTr("%n Titel hinzugefügt", "", files.length))
+                    }
+                }
+                MenuItem {
+                    visible: model.dir && page.soundfonts
+                    text: qsTr("Zur Bibliothek hinzufügen")
+                    onClicked: {
+                        klangfont.addFolder(model.path)
+                        page.notify(qsTr("Ordner hinzugefügt"))
+                    }
+                }
+                // MIDI files
+                MenuItem {
+                    visible: !model.dir && !page.soundfonts
+                    text: qsTr("Zur Wiedergabeliste hinzufügen")
+                    onClicked: {
+                        klangfont.addFiles([model.path], klangfont.state === 0)
+                        page.notify(qsTr("%n Titel hinzugefügt", "", 1))
+                    }
+                }
+                MenuItem {
+                    visible: !model.dir && !page.soundfonts
+                    text: qsTr("Ordner ab hier abspielen")
+                    onClicked: {
+                        klangfont.playFolder(page.path, model.path)
+                        pageStack.pop()
+                    }
+                }
+                // SoundFonts
+                MenuItem {
+                    visible: !model.dir && page.soundfonts
+                    text: qsTr("Oben in den Stapel legen")
+                    onClicked: {
+                        klangfont.addSoundfont(model.path)
+                        page.notify(qsTr("In den Stapel gelegt"))
+                    }
+                }
+            }
+        }
+
+        ViewPlaceholder {
+            enabled: entries.count === 0
+            text: page.soundfonts ? qsTr("Keine SoundFonts in diesem Ordner")
+                                  : qsTr("Keine MIDI-Dateien in diesem Ordner")
+            hintText: qsTr("Ziehe nach unten, um woanders zu suchen.")
+        }
+
+        VerticalScrollDecorator { }
+    }
+
+    // short confirmation at the bottom
+    Rectangle {
+        id: noticeBox
+        anchors {
+            bottom: parent.bottom
+            bottomMargin: Theme.paddingLarge * 2
+            horizontalCenter: parent.horizontalCenter
+        }
+        width: notice.width + 2 * Theme.paddingLarge
+        height: notice.height + 2 * Theme.paddingMedium
+        radius: height / 2
+        color: Theme.rgba(Theme.highlightDimmerColor, 0.9)
+        border.width: 1
+        border.color: Theme.rgba(Theme.highlightColor, 0.4)
+        opacity: 0
+        visible: opacity > 0
+
+        Label {
+            id: notice
+            anchors.centerIn: parent
+            color: Theme.highlightColor
+            font.pixelSize: Theme.fontSizeSmall
+        }
+        SequentialAnimation {
+            id: noticeAnimation
+            NumberAnimation { target: noticeBox; property: "opacity"; to: 1; duration: 150 }
+            PauseAnimation { duration: 1600 }
+            NumberAnimation { target: noticeBox; property: "opacity"; to: 0; duration: 400 }
+        }
+    }
+}

@@ -19,6 +19,7 @@ HEADERS += src/klangfont.h \
 DISTFILES += qml/harbour-klangfont.qml \
     qml/cover/CoverPage.qml \
     qml/pages/*.qml \
+    qml/components/*.qml \
     rpm/harbour-klangfont.spec \
     translations/*.ts \
     harbour-klangfont.desktop
