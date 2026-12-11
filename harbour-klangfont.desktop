@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=harbour-klangfont
+Exec=harbour-klangfont %U
+Name=Klangfont
+Comment=MIDI player with SoundFonts
+Comment[de]=MIDI-Player mit SoundFonts
+MimeType=audio/midi;audio/x-midi;audio/sp-midi;
+
+[X-Sailjail]
+OrganizationName=org.tplabs
+ApplicationName=harbour-klangfont
+Permissions=Audio;Music;Downloads;UserDirs;PublicDir;RemovableMedia

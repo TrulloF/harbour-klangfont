@@ -1,0 +1,65 @@
+Name:       harbour-klangfont
+Summary:    MIDI player with SoundFont support based on FluidSynth
+Version:    0.1.0
+Release:    1
+Group:      Qt/Qt
+License:    GPLv3
+URL:        https://github.com/TrulloF/harbour-klangfont
+
+Requires:   sailfishsilica-qt5 >= 0.10.9
+Requires:   sailfish-components-pickers-qt5
+Requires:   amber-qml-plugin-mpris
+Requires:   libkeepalive
+# libfluidsynth.so.3 is opened with dlopen; the package comes from SailfishOS:Chum
+Requires:   fluidsynth
+
+BuildRequires:  pkgconfig(sailfishapp) >= 1.0.2
+BuildRequires:  pkgconfig(Qt5Core)
+BuildRequires:  pkgconfig(Qt5Qml)
+BuildRequires:  pkgconfig(Qt5Quick)
+BuildRequires:  desktop-file-utils
+
+%description
+Klangfont plays MIDI files with FluidSynth and your own SoundFonts
+(.sf2/.sf3). Several SoundFonts can be stacked: instruments missing in
+the upper ones are taken from the ones below.
+
+%define src_root %{_sourcedir}/..
+
+%prep
+# Nothing to unpack - we build directly from the source tree
+
+%build
+%qmake5 %{src_root}/harbour-klangfont.pro
+%make_build
+lrelease %{src_root}/harbour-klangfont.pro
+
+%install
+rm -rf %{buildroot}
+mkdir -p %{buildroot}%{_bindir}
+install -m 755 harbour-klangfont %{buildroot}%{_bindir}/
+
+mkdir -p %{buildroot}%{_datadir}/%{name}
+cp -r %{src_root}/qml %{buildroot}%{_datadir}/%{name}/
+
+mkdir -p %{buildroot}%{_datadir}/%{name}/translations
+install -m 644 -p %{src_root}/translations/%{name}-*.qm %{buildroot}%{_datadir}/%{name}/translations/
+
+mkdir -p %{buildroot}%{_datadir}/applications
+install -m 644 -p %{src_root}/%{name}.desktop %{buildroot}%{_datadir}/applications/
+desktop-file-install --delete-original       \
+  --dir %{buildroot}%{_datadir}/applications  \
+   %{buildroot}%{_datadir}/applications/*.desktop
+
+for size in 86x86 108x108 128x128 172x172; do
+    mkdir -p %{buildroot}%{_datadir}/icons/hicolor/${size}/apps
+    install -m 644 -p %{src_root}/icons/${size}/%{name}.png \
+        %{buildroot}%{_datadir}/icons/hicolor/${size}/apps/
+done
+
+%files
+%defattr(-,root,root,-)
+%{_bindir}/%{name}
+%{_datadir}/%{name}
+%{_datadir}/applications/%{name}.desktop
+%{_datadir}/icons/hicolor/*/apps/%{name}.png
