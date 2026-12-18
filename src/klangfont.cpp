@@ -669,6 +669,39 @@ void Klangfont::removeFile(int index)
     emit playlistChanged();
 }
 
+void Klangfont::fileGone(const QString &path, const QString &target)
+{
+    bool changed = false;
+    for (int i = m_playlist.size() - 1; i >= 0; --i) {
+        if (m_playlist.at(i) != path)
+            continue;
+        if (target.isEmpty()) {
+            removeFile(i);
+        } else {
+            m_playlist[i] = target;
+            changed = true;
+        }
+    }
+    if (changed) {
+        savePlaylist();
+        updatePlaylistItems();
+        emit playlistChanged();
+    }
+
+    const int rank = m_soundfonts.indexOf(path);
+    if (rank >= 0) {
+        if (target.isEmpty()) {
+            m_soundfonts.removeAt(rank);
+        } else {
+            m_soundfonts[rank] = target;
+            addFolder(QFileInfo(target).absolutePath());
+        }
+        saveSoundfonts(); // refreshes the library too
+    } else {
+        refreshLibrary();
+    }
+}
+
 void Klangfont::clearPlaylist()
 {
     stop();

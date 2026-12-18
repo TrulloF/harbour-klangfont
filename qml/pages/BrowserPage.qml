@@ -36,6 +36,15 @@ Page {
         fileCount = files
         view.positionViewAtBeginning()
     }
+    Connections {
+        target: fileActions
+        onDone: {
+            var y = view.contentY - view.originY
+            page.reload()
+            view.contentY = view.originY + y
+            view.returnToBounds()
+        }
+    }
     function notify(text) {
         notice.text = text
         noticeAnimation.restart()
@@ -227,6 +236,22 @@ Page {
                         klangfont.addSoundfont(model.path)
                         page.notify(qsTr("In den Stapel gelegt"))
                     }
+                }
+                // Files only: a folder may hold more than this list shows
+                MenuItem {
+                    visible: !model.dir
+                    text: qsTr("Kopieren")
+                    onClicked: fileActions.transfer(model.path, false)
+                }
+                MenuItem {
+                    visible: !model.dir
+                    text: qsTr("Verschieben")
+                    onClicked: fileActions.transfer(model.path, true)
+                }
+                MenuItem {
+                    visible: !model.dir
+                    text: qsTr("Löschen")
+                    onClicked: fileActions.remove(page, model.path)
                 }
             }
         }

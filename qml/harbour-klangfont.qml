@@ -3,11 +3,14 @@ import Sailfish.Silica 1.0
 import Nemo.KeepAlive 1.2
 import Amber.Mpris 1.0
 import "pages"
+import "components"
 
 ApplicationWindow {
     id: app
 
     property bool coverActive
+
+    FileActions { id: fileActions } // copy, move, delete
 
     // channel meters only while something shows them
     Binding {

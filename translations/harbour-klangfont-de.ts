@@ -2,28 +2,6 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="de">
 <context>
-    <name>Visualizer</name>
-    <message>
-        <source>Kanäle</source>
-        <translation>Kanäle</translation>
-    </message>
-    <message>
-        <source>Spektrum</source>
-        <translation>Spektrum</translation>
-    </message>
-    <message>
-        <source>Oszilloskop</source>
-        <translation>Oszilloskop</translation>
-    </message>
-</context>
-<context>
-    <name>CoverPage</name>
-    <message>
-        <source>Lädt …</source>
-        <translation>Lädt …</translation>
-    </message>
-</context>
-<context>
     <name>BrowserPage</name>
     <message>
         <source>Diesen Ordner zur Bibliothek hinzufügen</source>
@@ -92,6 +70,18 @@
         <source>Ziehe nach unten, um woanders zu suchen.</source>
         <translation>Ziehe nach unten, um woanders zu suchen.</translation>
     </message>
+    <message>
+        <source>Kopieren</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verschieben</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Löschen</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ChannelsPage</name>
@@ -121,6 +111,127 @@
     <message>
         <source>Bank %1 · Programm %2</source>
         <translation>Bank %1 · Programm %2</translation>
+    </message>
+</context>
+<context>
+    <name>CoverPage</name>
+    <message>
+        <source>Lädt …</source>
+        <translation>Lädt …</translation>
+    </message>
+</context>
+<context>
+    <name>FileActions</name>
+    <message>
+        <source>Wird schon gelöscht</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lösche „%1“</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fehler</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>„%1“ kopiert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>„%1“ verschoben</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>„%1“ gelöscht</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>, neuer Name: „%1“</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hinweis</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verschieben nach</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kopieren nach</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verschieben</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kopieren</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Löschen abgebrochen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Verschiebe „%1“ …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kopiere „%1“ …</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Abbrechen</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Klangfont</name>
+    <message>
+        <source>FluidSynth ist nicht installiert. Bitte das Paket „fluidsynth“ aus SailfishOS:Chum installieren.</source>
+        <translation>FluidSynth ist nicht installiert. Bitte das Paket „fluidsynth“ aus SailfishOS:Chum installieren.</translation>
+    </message>
+    <message>
+        <source>Musik</source>
+        <translation>Musik</translation>
+    </message>
+    <message>
+        <source>Downloads</source>
+        <translation>Downloads</translation>
+    </message>
+    <message>
+        <source>Persönliche Dateien</source>
+        <translation>Persönliche Dateien</translation>
+    </message>
+    <message>
+        <source>Speicherkarte</source>
+        <translation>Speicherkarte</translation>
+    </message>
+    <message>
+        <source>Speicherkarte (%1)</source>
+        <translation>Speicherkarte (%1)</translation>
+    </message>
+    <message>
+        <source>SoundFont konnte nicht geladen werden: %1</source>
+        <translation>SoundFont konnte nicht geladen werden: %1</translation>
+    </message>
+    <message>
+        <source>Keine SoundFont ausgewählt.</source>
+        <translation>Keine SoundFont ausgewählt.</translation>
+    </message>
+    <message>
+        <source>Die SoundFonts konnten nicht geladen werden.</source>
+        <translation>Die SoundFonts konnten nicht geladen werden.</translation>
+    </message>
+    <message>
+        <source>Datei kann nicht gelesen werden: %1</source>
+        <translation>Datei kann nicht gelesen werden: %1</translation>
+    </message>
+    <message>
+        <source>Audioausgabe konnte nicht geöffnet werden. %1</source>
+        <translation>Audioausgabe konnte nicht geöffnet werden. %1</translation>
     </message>
 </context>
 <context>
@@ -417,50 +528,18 @@
     </message>
 </context>
 <context>
-    <name>Klangfont</name>
+    <name>Visualizer</name>
     <message>
-        <source>FluidSynth ist nicht installiert. Bitte das Paket „fluidsynth“ aus SailfishOS:Chum installieren.</source>
-        <translation>FluidSynth ist nicht installiert. Bitte das Paket „fluidsynth“ aus SailfishOS:Chum installieren.</translation>
+        <source>Kanäle</source>
+        <translation>Kanäle</translation>
     </message>
     <message>
-        <source>Musik</source>
-        <translation>Musik</translation>
+        <source>Spektrum</source>
+        <translation>Spektrum</translation>
     </message>
     <message>
-        <source>Downloads</source>
-        <translation>Downloads</translation>
-    </message>
-    <message>
-        <source>Persönliche Dateien</source>
-        <translation>Persönliche Dateien</translation>
-    </message>
-    <message>
-        <source>Speicherkarte</source>
-        <translation>Speicherkarte</translation>
-    </message>
-    <message>
-        <source>Speicherkarte (%1)</source>
-        <translation>Speicherkarte (%1)</translation>
-    </message>
-    <message>
-        <source>SoundFont konnte nicht geladen werden: %1</source>
-        <translation>SoundFont konnte nicht geladen werden: %1</translation>
-    </message>
-    <message>
-        <source>Keine SoundFont ausgewählt.</source>
-        <translation>Keine SoundFont ausgewählt.</translation>
-    </message>
-    <message>
-        <source>Die SoundFonts konnten nicht geladen werden.</source>
-        <translation>Die SoundFonts konnten nicht geladen werden.</translation>
-    </message>
-    <message>
-        <source>Datei kann nicht gelesen werden: %1</source>
-        <translation>Datei kann nicht gelesen werden: %1</translation>
-    </message>
-    <message>
-        <source>Audioausgabe konnte nicht geöffnet werden. %1</source>
-        <translation>Audioausgabe konnte nicht geöffnet werden. %1</translation>
+        <source>Oszilloskop</source>
+        <translation>Oszilloskop</translation>
     </message>
 </context>
 </TS>

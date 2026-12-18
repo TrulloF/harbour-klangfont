@@ -110,6 +110,10 @@ public:
     Q_INVOKABLE void removeFolder(const QString &path);
     Q_INVOKABLE void refreshLibrary();
 
+    // A file was moved to target, or deleted if target is empty: the playlist
+    // and the SoundFont stack follow.
+    void fileGone(const QString &path, const QString &target);
+
     Q_INVOKABLE void addFiles(const QStringList &paths, bool playFirst = false);
     Q_INVOKABLE void removeFile(int index);
     Q_INVOKABLE void clearPlaylist();

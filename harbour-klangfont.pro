@@ -10,11 +10,15 @@ LIBS += -ldl
 
 SOURCES += src/harbour-klangfont.cpp \
     src/klangfont.cpp \
-    src/midiinfo.cpp
+    src/midiinfo.cpp \
+    src/filejobs.cpp \
+    src/fileops.cpp
 
 HEADERS += src/klangfont.h \
     src/fluidapi.h \
-    src/midiinfo.h
+    src/midiinfo.h \
+    src/filejobs.h \
+    src/fileops.h
 
 DISTFILES += qml/harbour-klangfont.qml \
     qml/cover/CoverPage.qml \

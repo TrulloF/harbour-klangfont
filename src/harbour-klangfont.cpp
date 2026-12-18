@@ -11,6 +11,7 @@
 #include <QtQml>
 
 #include "klangfont.h"
+#include "filejobs.h"
 
 Q_DECL_EXPORT int main(int argc, char *argv[])
 {
@@ -37,9 +38,18 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     }
 
     Klangfont klangfont; // declared before the view, so it outlives the QML engine
+    FileJobs fileJobs;
+    QObject::connect(&fileJobs, &FileJobs::finished, &klangfont,
+                     [&klangfont](const QString &op, const QString &path, const QString &target, bool ok) {
+        if (ok && op == QLatin1String("copy"))
+            klangfont.refreshLibrary();
+        else if (ok)
+            klangfont.fileGone(path, target);
+    });
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->rootContext()->setContextProperty(QStringLiteral("klangfont"), &klangfont);
     view->rootContext()->setContextProperty(QStringLiteral("startFiles"), startFiles);
+    view->rootContext()->setContextProperty(QStringLiteral("fileJobs"), &fileJobs);
     view->setSource(SailfishApp::pathToMainQml());
     view->showFullScreen();
 
