@@ -47,6 +47,8 @@ bool MidiInfo::load(const QString &path)
     const uchar *base = reinterpret_cast<const uchar *>(data.constData());
     const uchar *end = base + data.size();
     const uchar *p = base + start;
+    // Chunk lengths come from the file: never go beyond its end
+    auto advance = [&p, end](qint64 bytes) { p = bytes < end - p ? p + bytes : end; };
 
     const quint32 headerLen = readBE(p + 4, 4);
     const int trackCount = readBE(p + 10, 2);
@@ -59,18 +61,18 @@ bool MidiInfo::load(const QString &path)
     } else {
         m_division = division ? division : 480;
     }
-    p += 8 + headerLen;
+    advance(8 + qint64(headerLen));
 
-    for (int t = 0; t < trackCount && p + 8 <= end; ++t) {
+    for (int t = 0; t < trackCount && end - p >= 8; ++t) {
         if (memcmp(p, "MTrk", 4) != 0) {
             // skip unknown chunk
-            p += 8 + readBE(p + 4, 4);
+            advance(8 + qint64(readBE(p + 4, 4)));
             --t;
             continue;
         }
         const quint32 len = readBE(p + 4, 4);
         p += 8;
-        const uchar *trackEnd = std::min(end, p + len);
+        const uchar *trackEnd = len < end - p ? p + len : end;
         qint64 tick = 0;
         uchar running = 0;
         while (p < trackEnd) {
@@ -87,17 +89,18 @@ bool MidiInfo::load(const QString &path)
                     break;
                 const uchar type = *p++;
                 const quint32 mlen = readVar(p, trackEnd);
-                if (type == 0x51 && mlen == 3 && p + 3 <= trackEnd)
+                if (type == 0x51 && mlen == 3 && trackEnd - p >= 3 && readBE(p, 3) > 0)
                     m_tempo.append({tick, double(readBE(p, 3))});
-                p += mlen;
+                advance(mlen);
                 if (type == 0x2f)
                     break;
             } else if (status == 0xf0 || status == 0xf7) {
-                p += readVar(p, trackEnd);
+                const quint32 length = readVar(p, trackEnd);
+                advance(length);
             } else if (status >= 0x80) {
                 running = status;
                 const uchar kind = status & 0xf0;
-                p += (kind == 0xc0 || kind == 0xd0) ? 1 : 2;
+                advance((kind == 0xc0 || kind == 0xd0) ? 1 : 2);
             } else {
                 break; // corrupt: data byte without running status
             }

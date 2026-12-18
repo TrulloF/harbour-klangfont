@@ -791,6 +791,7 @@ void Klangfont::startTrack(int index, qint64 startTick, bool play)
     if (play) {
         m_driverIdleTimer.stop();
         ensureDriver();
+        m_trackTimer.start();
         m_api.player_play(m_player);
         if (m_pendingSeek >= 0) {
             m_api.player_seek(m_player, int(m_pendingSeek));
@@ -910,6 +911,16 @@ void Klangfont::poll()
     if (m_state != Playing || !m_player)
         return;
     if (m_api.player_get_status(m_player) == FLUID_PLAYER_DONE_) {
+        // A missing or unreadable file is "done" at once. When none of the
+        // playlist can be played, do not go round in circles with "repeat".
+        const bool failed = !m_midi.isValid() && m_trackTimer.isValid() && m_trackTimer.elapsed() < 2000;
+        m_failedTracks = failed ? m_failedTracks + 1 : 0;
+        if (m_failedTracks > 0 && m_failedTracks >= m_playlist.size()) {
+            m_failedTracks = 0;
+            stop();
+            setError(tr("Keine Datei der Wiedergabeliste lässt sich abspielen."));
+            return;
+        }
         next();
         return;
     }
@@ -926,6 +937,9 @@ void Klangfont::deletePlayer()
 {
     if (!m_player)
         return;
+    // The audio thread runs the player's callbacks: it has to be gone before
+    // the player is deleted. ensureDriver() opens the output again.
+    deleteDriver();
     m_api.player_stop(m_player);
     m_api.delete_player(m_player);
     m_player = nullptr;

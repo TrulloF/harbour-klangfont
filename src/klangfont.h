@@ -1,6 +1,7 @@
 #ifndef KLANGFONT_H
 #define KLANGFONT_H
 
+#include <QElapsedTimer>
 #include <QFutureWatcher>
 #include <QObject>
 #include <QSettings>
@@ -207,6 +208,8 @@ private:
     std::atomic<bool> m_drumChorusOff{true};
     std::atomic<quint32> m_drumGenMask{0};
     QTimer m_levelTimer;
+    QElapsedTimer m_trackTimer;     // since the current track was started
+    int m_failedTracks = 0;         // in a row
 
     // audio tap: mono mix of the rendered output, written by the audio thread
     enum { RingSize = 8192, FftSize = 2048, Bands = 32, WavePoints = 256 };
