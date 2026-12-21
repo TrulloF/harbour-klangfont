@@ -32,10 +32,6 @@ Page {
                                                function() { klangfont.clearPlaylist() })
             }
             MenuItem {
-                text: qsTr("SoundFonts")
-                onClicked: pageStack.push(Qt.resolvedUrl("SoundfontPage.qml"))
-            }
-            MenuItem {
                 text: qsTr("Klang")
                 onClicked: pageStack.push(Qt.resolvedUrl("SoundPage.qml"))
             }

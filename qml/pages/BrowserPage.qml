@@ -62,8 +62,7 @@ Page {
         }
     }
     function notify(text) {
-        notice.text = text
-        noticeAnimation.restart()
+        Notices.show(text, Notice.Short, Notice.Bottom)
     }
 
     onPathChanged: {
@@ -87,13 +86,6 @@ Page {
         model: entries
 
         PullDownMenu {
-            Repeater {
-                model: klangfont.places()
-                MenuItem {
-                    text: "→ " + modelData.name
-                    onClicked: page.path = modelData.path
-                }
-            }
             MenuItem {
                 visible: page.soundfonts
                 text: qsTr("Diesen Ordner zur Bibliothek hinzufügen")
@@ -140,6 +132,35 @@ Page {
             PageHeader {
                 title: page.folderName(page.path)
                 description: page.soundfonts ? qsTr("SoundFonts suchen") : qsTr("MIDI-Dateien")
+            }
+
+            ComboBox {
+                id: placeBox
+                readonly property var places: klangfont.places()
+                readonly property int place: {
+                    // the deepest place that holds the folder
+                    var best = -1
+                    for (var i = 0; i < places.length; i++) {
+                        var p = places[i].path
+                        if ((page.path + "/").indexOf(p === "/" ? p : p + "/") === 0
+                                && (best < 0 || p.length > places[best].path.length))
+                            best = i
+                    }
+                    return best
+                }
+                label: qsTr("Ort")
+                value: place >= 0 ? places[place].name : ""
+                automaticSelection: false
+                currentIndex: -1
+                menu: ContextMenu {
+                    Repeater {
+                        model: placeBox.places
+                        MenuItem {
+                            text: modelData.name
+                            onClicked: page.path = modelData.path
+                        }
+                    }
+                }
             }
 
             BackgroundItem {
@@ -314,7 +335,7 @@ Page {
             enabled: entries.count === 0
             text: page.soundfonts ? qsTr("Keine SoundFonts in diesem Ordner")
                                   : qsTr("Keine MIDI-Dateien in diesem Ordner")
-            hintText: qsTr("Ziehe nach unten, um woanders zu suchen.")
+            hintText: qsTr("Wähle oben einen anderen Ort.")
         }
 
         VerticalScrollDecorator { }
@@ -360,37 +381,6 @@ Page {
                     page.notify(qsTr("%n Titel hinzugefügt", "", files.length))
                 }
             }
-        }
-    }
-
-    // short confirmation at the bottom
-    Rectangle {
-        id: noticeBox
-        anchors {
-            bottom: selectionBar.top
-            bottomMargin: Theme.paddingLarge * 2
-            horizontalCenter: parent.horizontalCenter
-        }
-        width: notice.width + 2 * Theme.paddingLarge
-        height: notice.height + 2 * Theme.paddingMedium
-        radius: height / 2
-        color: Theme.rgba(Theme.highlightDimmerColor, 0.9)
-        border.width: 1
-        border.color: Theme.rgba(Theme.highlightColor, 0.4)
-        opacity: 0
-        visible: opacity > 0
-
-        Label {
-            id: notice
-            anchors.centerIn: parent
-            color: Theme.highlightColor
-            font.pixelSize: Theme.fontSizeSmall
-        }
-        SequentialAnimation {
-            id: noticeAnimation
-            NumberAnimation { target: noticeBox; property: "opacity"; to: 1; duration: 150 }
-            PauseAnimation { duration: 1600 }
-            NumberAnimation { target: noticeBox; property: "opacity"; to: 0; duration: 400 }
         }
     }
 }

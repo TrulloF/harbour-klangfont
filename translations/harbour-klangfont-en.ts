@@ -83,8 +83,8 @@
         <translation>No MIDI files in this folder</translation>
     </message>
     <message>
-        <source>Ziehe nach unten, um woanders zu suchen.</source>
-        <translation>Pull down to look elsewhere.</translation>
+        <source>Wähle oben einen anderen Ort.</source>
+        <translation>Choose another location above.</translation>
     </message>
     <message>
         <source>Kopieren</source>
@@ -97,6 +97,10 @@
     <message>
         <source>Löschen</source>
         <translation>Delete</translation>
+    </message>
+    <message>
+        <source>Ort</source>
+        <translation>Location</translation>
     </message>
 </context>
 <context>
@@ -249,6 +253,10 @@
         <source>Audioausgabe konnte nicht geöffnet werden. %1</source>
         <translation>Could not open audio output. %1</translation>
     </message>
+    <message>
+        <source>Keine Datei der Wiedergabeliste lässt sich abspielen.</source>
+        <translation>None of the files in the playlist can be played</translation>
+    </message>
 </context>
 <context>
     <name>PlayerPage</name>
@@ -259,10 +267,6 @@
     <message>
         <source>Wiedergabeliste geleert</source>
         <translation>Playlist cleared</translation>
-    </message>
-    <message>
-        <source>SoundFonts</source>
-        <translation>SoundFonts</translation>
     </message>
     <message>
         <source>Klang</source>
