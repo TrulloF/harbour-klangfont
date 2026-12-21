@@ -4,6 +4,22 @@
 <context>
     <name>BrowserPage</name>
     <message>
+        <source>Alle auswählen</source>
+        <translation>Alle auswählen</translation>
+    </message>
+    <message>
+        <source>Auswahl aufheben</source>
+        <translation>Auswahl aufheben</translation>
+    </message>
+    <message>
+        <source>Abspielen (%1)</source>
+        <translation>Abspielen (%1)</translation>
+    </message>
+    <message>
+        <source>Hinzufügen (%1)</source>
+        <translation>Hinzufügen (%1)</translation>
+    </message>
+    <message>
         <source>Diesen Ordner zur Bibliothek hinzufügen</source>
         <translation>Diesen Ordner zur Bibliothek hinzufügen</translation>
     </message>

@@ -10,6 +10,8 @@ Page {
     property string path: klangfont.lastFolder
     readonly property string parentPath: klangfont.parentFolder(path)
     property int fileCount: 0
+    // MIDI files marked by tapping, in that order; kept when the folder changes
+    property var selection: []
 
     allowedOrientations: Orientation.All
 
@@ -36,9 +38,23 @@ Page {
         fileCount = files
         view.positionViewAtBeginning()
     }
+    function toggle(file) {
+        selection = selection.indexOf(file) >= 0
+                ? selection.filter(function(p) { return p !== file })
+                : selection.concat([file])
+    }
+    function selectAll() {
+        var files = []
+        for (var i = 0; i < entries.count; ++i)
+            if (!entries.get(i).dir)
+                files.push(entries.get(i).path)
+        selection = files
+    }
     Connections {
         target: fileActions
         onDone: {
+            if (op !== "copy")
+                page.selection = page.selection.filter(function(p) { return p !== path })
             var y = view.contentY - view.originY
             page.reload()
             view.contentY = view.originY + y
@@ -61,7 +77,13 @@ Page {
 
     SilicaListView {
         id: view
-        anchors.fill: parent
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            bottom: selectionBar.top
+        }
+        clip: selectionBar.visible
         model: entries
 
         PullDownMenu {
@@ -97,6 +119,17 @@ Page {
                 onClicked: {
                     klangfont.playFolder(page.path, "")
                     pageStack.pop()
+                }
+            }
+            MenuItem {
+                visible: !page.soundfonts
+                text: page.selection.length > 0 ? qsTr("Auswahl aufheben") : qsTr("Alle auswählen")
+                enabled: page.selection.length > 0 || page.fileCount > 0
+                onClicked: {
+                    if (page.selection.length > 0)
+                        page.selection = []
+                    else
+                        page.selectAll()
                 }
             }
         }
@@ -139,6 +172,8 @@ Page {
         delegate: ListItem {
             id: item
             contentHeight: model.dir ? Theme.itemSizeSmall : Theme.itemSizeMedium
+            readonly property bool marked: page.selection.indexOf(model.path) >= 0
+            highlighted: down || menuOpen || marked
 
             Icon {
                 id: icon
@@ -152,8 +187,8 @@ Page {
                 anchors {
                     left: icon.right
                     leftMargin: Theme.paddingMedium
-                    right: parent.right
-                    rightMargin: Theme.horizontalPageMargin
+                    right: item.marked ? mark.left : parent.right
+                    rightMargin: item.marked ? Theme.paddingMedium : Theme.horizontalPageMargin
                     verticalCenter: parent.verticalCenter
                 }
                 Label {
@@ -171,6 +206,18 @@ Page {
                 }
             }
 
+            Icon {
+                id: mark
+                anchors {
+                    right: parent.right
+                    rightMargin: Theme.horizontalPageMargin
+                    verticalCenter: parent.verticalCenter
+                }
+                visible: item.marked
+                source: "image://theme/icon-m-acknowledge"
+                highlighted: true
+            }
+
             onClicked: {
                 if (model.dir) {
                     page.path = model.path
@@ -179,8 +226,7 @@ Page {
                     klangfont.useOnlySoundfont(model.path)
                     pageStack.pop()
                 } else {
-                    klangfont.playFile(model.path)
-                    pageStack.pop()
+                    page.toggle(model.path)
                 }
             }
 
@@ -212,6 +258,14 @@ Page {
                     }
                 }
                 // MIDI files
+                MenuItem {
+                    visible: !model.dir && !page.soundfonts
+                    text: qsTr("Abspielen")
+                    onClicked: {
+                        klangfont.playFile(model.path)
+                        pageStack.pop()
+                    }
+                }
                 MenuItem {
                     visible: !model.dir && !page.soundfonts
                     text: qsTr("Zur Wiedergabeliste hinzufügen")
@@ -266,11 +320,54 @@ Page {
         VerticalScrollDecorator { }
     }
 
+    // what to do with the marked files
+    Item {
+        id: selectionBar
+        anchors {
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+        }
+        height: visible ? selectionButtons.height + 2 * Theme.paddingLarge : 0
+        visible: page.selection.length > 0
+
+        Row {
+            id: selectionButtons
+            x: Theme.horizontalPageMargin
+            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - 2 * x
+            spacing: Theme.paddingMedium
+
+            Button {
+                width: (parent.width - parent.spacing) / 2
+                text: qsTr("Abspielen (%1)").arg(page.selection.length)
+                onClicked: {
+                    // a single file joins the playlist, several replace it like a folder
+                    if (page.selection.length === 1)
+                        klangfont.playFile(page.selection[0])
+                    else
+                        klangfont.playFiles(page.selection)
+                    pageStack.pop()
+                }
+            }
+            Button {
+                width: (parent.width - parent.spacing) / 2
+                text: qsTr("Hinzufügen (%1)").arg(page.selection.length)
+                onClicked: {
+                    var files = page.selection
+                    klangfont.addFiles(files, klangfont.state === 0)
+                    page.selection = []
+                    page.notify(qsTr("%n Titel hinzugefügt", "", files.length))
+                }
+            }
+        }
+    }
+
     // short confirmation at the bottom
     Rectangle {
         id: noticeBox
         anchors {
-            bottom: parent.bottom
+            bottom: selectionBar.top
             bottomMargin: Theme.paddingLarge * 2
             horizontalCenter: parent.horizontalCenter
         }

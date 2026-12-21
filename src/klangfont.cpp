@@ -347,6 +347,11 @@ void Klangfont::playFile(const QString &path)
 void Klangfont::playFolder(const QString &folder, const QString &startFile)
 {
     const QStringList files = midiFiles(folder, false);
+    playFiles(files, files.indexOf(startFile));
+}
+
+void Klangfont::playFiles(const QStringList &files, int start)
+{
     if (files.isEmpty())
         return;
     stop();
@@ -355,7 +360,7 @@ void Klangfont::playFolder(const QString &folder, const QString &startFile)
     savePlaylist();
     updatePlaylistItems();
     emit playlistChanged();
-    playIndex(qMax(0, files.indexOf(startFile)));
+    playIndex(qMax(0, start));
 }
 
 // FluidSynth's own defaults

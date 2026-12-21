@@ -102,6 +102,8 @@ public:
     Q_INVOKABLE QString parentFolder(const QString &path) const;
     Q_INVOKABLE void playFile(const QString &path);
     Q_INVOKABLE void playFolder(const QString &folder, const QString &startFile = QString());
+    // replaces the playlist
+    Q_INVOKABLE void playFiles(const QStringList &files, int start = 0);
 
     Q_INVOKABLE void addSoundfont(const QString &path);
     Q_INVOKABLE void useOnlySoundfont(const QString &path);
