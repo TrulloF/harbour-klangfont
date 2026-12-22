@@ -26,6 +26,10 @@ Page {
 
         PullDownMenu {
             MenuItem {
+                text: qsTr("Über Klangfont")
+                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
+            }
+            MenuItem {
                 text: qsTr("Wiedergabeliste leeren")
                 visible: klangfont.playlist.length > 0
                 onClicked: Remorse.popupAction(page, qsTr("Wiedergabeliste geleert"),

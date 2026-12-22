@@ -47,6 +47,7 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
             klangfont.fileGone(path, target);
     });
     QScopedPointer<QQuickView> view(SailfishApp::createView());
+    view->rootContext()->setContextProperty(QStringLiteral("appVersion"), QStringLiteral(APP_VERSION));
     view->rootContext()->setContextProperty(QStringLiteral("klangfont"), &klangfont);
     view->rootContext()->setContextProperty(QStringLiteral("startFiles"), startFiles);
     view->rootContext()->setContextProperty(QStringLiteral("fileJobs"), &fileJobs);

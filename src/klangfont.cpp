@@ -46,7 +46,11 @@ QString configFile()
 {
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
     QDir().mkpath(dir);
-    return dir + QStringLiteral("/klangfont.conf");
+    // named after the app like in all of our apps (klangfont.conf up to 0.7.2)
+    const QString file = dir + QStringLiteral("/harbour-klangfont.conf");
+    if (!QFileInfo::exists(file))
+        QFile::rename(dir + QStringLiteral("/klangfont.conf"), file);
+    return file;
 }
 
 // Drum kits, timpani and the GM "percussive" group (Tinkle Bell ... Synth
