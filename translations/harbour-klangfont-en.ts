@@ -2,6 +2,23 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en">
 <context>
+    <name>AboutPage</name>
+    <message>
+        <source>Über Klangfont</source>
+        <translation>About Klangfont</translation>
+    </message>
+    <message>
+        <source>Spielt MIDI-Dateien mit SoundFonts (.sf2, .sf3) ab: Wiedergabeliste, Klangeinstellungen und eine Ansicht der Kanäle.</source>
+        <translation>Plays MIDI files with SoundFonts (.sf2, .sf3): playlist, sound settings and a view of the channels.</translation>
+    </message>
+    <message>
+        <source>Lizenz: GPLv3
+Benutzt FluidSynth (LGPL-2.1).</source>
+        <translation>License: GPLv3
+Uses FluidSynth (LGPL-2.1).</translation>
+    </message>
+</context>
+<context>
     <name>BrowserPage</name>
     <message>
         <source>Alle auswählen</source>
@@ -328,6 +345,10 @@
     <message>
         <source>Entfernen</source>
         <translation>Remove</translation>
+    </message>
+    <message>
+        <source>Über Klangfont</source>
+        <translation>About Klangfont</translation>
     </message>
 </context>
 <context>
