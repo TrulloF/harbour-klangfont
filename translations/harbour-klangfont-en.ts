@@ -225,6 +225,136 @@ Uses FluidSynth (LGPL-2.1).</translation>
     </message>
 </context>
 <context>
+    <name>FileJobs</name>
+    <message>
+        <source>Hier kann nichts dauerhaft gespeichert werden. Bitte einen Ordner darin wählen, zum Beispiel „Videos“ oder „Downloads“, oder die Speicherkarte.</source>
+        <translation>Nothing can be stored here permanently. Please choose a folder inside it, for example “Videos” or “Downloads”, or the memory card.</translation>
+    </message>
+    <message>
+        <source>„%1“ konnte nicht mitgenommen werden: %2</source>
+        <translation>“%1” could not be taken along: %2</translation>
+    </message>
+</context>
+<context>
+    <name>FileOps</name>
+    <message>
+        <source>Abgebrochen</source>
+        <translation>Cancelled</translation>
+    </message>
+    <message>
+        <source>Ordner %1 kann nicht gelesen werden: %2</source>
+        <translation>Cannot read folder %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 wurde inzwischen geändert</source>
+        <translation>%1 has been changed in the meantime</translation>
+    </message>
+    <message>
+        <source>%1 ist ein eingehängtes Laufwerk</source>
+        <translation>%1 is a mounted drive</translation>
+    </message>
+    <message>
+        <source>%1 kann nicht gelesen werden: %2</source>
+        <translation>Cannot read %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 wurde während des Kopierens geändert</source>
+        <translation>%1 was changed while it was being copied</translation>
+    </message>
+    <message>
+        <source>%1 kann nicht geschrieben werden: %2</source>
+        <translation>Cannot write %1: %2</translation>
+    </message>
+    <message>
+        <source>Schreiben fehlgeschlagen: %1</source>
+        <translation>Writing failed: %1</translation>
+    </message>
+    <message>
+        <source>Die Kopie kann nicht geprüft werden: %1</source>
+        <translation>Cannot check the copy: %1</translation>
+    </message>
+    <message>
+        <source>Die Kopie von %1 stimmt nicht mit dem Original überein</source>
+        <translation>The copy of %1 does not match the original</translation>
+    </message>
+    <message>
+        <source>Systemordner können nicht verschoben oder gelöscht werden.</source>
+        <translation>System folders cannot be moved or deleted.</translation>
+    </message>
+    <message>
+        <source>Der persönliche Ordner kann nicht verschoben oder gelöscht werden.</source>
+        <translation>The home folder cannot be moved or deleted.</translation>
+    </message>
+    <message>
+        <source>Die eingehängten Laufwerke können nicht geprüft werden.</source>
+        <translation>Cannot check the mounted drives.</translation>
+    </message>
+    <message>
+        <source>Hier ist ein Laufwerk eingehängt (%1). Es muss zuerst getrennt werden.</source>
+        <translation>A drive is mounted here (%1). It must be unmounted first.</translation>
+    </message>
+    <message>
+        <source>%1 gibt es nicht mehr.</source>
+        <translation>%1 no longer exists.</translation>
+    </message>
+    <message>
+        <source>Den Zielordner %1 gibt es nicht.</source>
+        <translation>The destination folder %1 does not exist.</translation>
+    </message>
+    <message>
+        <source>Ein Ordner kann nicht in sich selbst kopiert oder verschoben werden.</source>
+        <translation>A folder cannot be copied or moved into itself.</translation>
+    </message>
+    <message>
+        <source>„%1“ liegt schon in diesem Ordner.</source>
+        <translation>“%1” is already in this folder.</translation>
+    </message>
+    <message>
+        <source>„%1“ kann nicht verschoben werden: %2</source>
+        <translation>“%1” cannot be moved: %2</translation>
+    </message>
+    <message>
+        <source>„%1“ kann nicht verschoben werden, weil das Original nicht gelöscht werden darf.</source>
+        <translation>“%1” cannot be moved because the original must not be deleted.</translation>
+    </message>
+    <message>
+        <source>%1 ist keine gewöhnliche Datei und kann nicht kopiert werden.</source>
+        <translation>%1 is not a regular file and cannot be copied.</translation>
+    </message>
+    <message>
+        <source>Am Ziel ist nicht genug Platz.</source>
+        <translation>There is not enough space at the destination.</translation>
+    </message>
+    <message>
+        <source>In den Ordner %1 kann nicht geschrieben werden: %2</source>
+        <translation>Cannot write to the folder %1: %2</translation>
+    </message>
+    <message>
+        <source>Ordner kann nicht angelegt werden: %1</source>
+        <translation>Cannot create folder: %1</translation>
+    </message>
+    <message>
+        <source>Die Verknüpfung %1 kann am Ziel nicht angelegt werden: %2</source>
+        <translation>Cannot create the link %1 at the destination: %2</translation>
+    </message>
+    <message>
+        <source>Die Kopie kann nicht an ihren Platz gebracht werden: %1</source>
+        <translation>Cannot put the copy in place: %1</translation>
+    </message>
+    <message>
+        <source>„%1“ wurde kopiert, aber das Ziel meldet einen Fehler. Das Original bleibt erhalten.</source>
+        <translation>“%1” was copied, but the destination reports an error. The original is kept.</translation>
+    </message>
+    <message>
+        <source>„%1“ wurde vollständig kopiert, aber das Original konnte nicht ganz gelöscht werden: %2</source>
+        <translation>“%1” was copied completely, but the original could not be fully deleted: %2</translation>
+    </message>
+    <message>
+        <source> (%1 von %2 Einträgen sind schon gelöscht)</source>
+        <translation> (%1 of %2 entries are already deleted)</translation>
+    </message>
+</context>
+<context>
     <name>Klangfont</name>
     <message>
         <source>FluidSynth ist nicht installiert. Bitte das Paket „fluidsynth“ aus SailfishOS:Chum installieren.</source>

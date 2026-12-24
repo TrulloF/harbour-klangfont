@@ -1,6 +1,6 @@
 Name:       harbour-klangfont
 Summary:    MIDI player with SoundFont support based on FluidSynth
-Version:    0.7.4
+Version:    0.7.5
 Release:    1
 Group:      Qt/Qt
 License:    GPLv3
