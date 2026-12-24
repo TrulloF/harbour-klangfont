@@ -58,7 +58,18 @@ ApplicationWindow {
         onPreviousRequested: klangfont.previous()
     }
 
+    // MIDI files opened from another app (file manager, "Open with") while
+    // Klangfont runs: bring Klangfont to the front and play them.
+    Connections {
+        target: openRequests
+        onOpenRequested: {
+            app.activate()
+            klangfont.addFiles(files, true)
+        }
+    }
+
     Component.onCompleted: {
+        var startFiles = openRequests.takePending()
         if (startFiles.length > 0)
             klangfont.addFiles(startFiles, true)
     }

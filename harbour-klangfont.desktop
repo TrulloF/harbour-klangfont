@@ -7,8 +7,13 @@ Name=Klangfont
 Comment=MIDI player with SoundFonts
 Comment[de]=MIDI-Player mit SoundFonts
 MimeType=audio/midi;audio/x-midi;audio/sp-midi;
+# files opened from other apps arrive over D-Bus, also when Klangfont runs already
+X-Maemo-Service=io.github.trullof.harbour-klangfont
+X-Maemo-Object-Path=/io/github/trullof/klangfont
+X-Maemo-Method=io.github.trullof.klangfont.openUrl
 
 [X-Sailjail]
 OrganizationName=io.github.trullof
 ApplicationName=harbour-klangfont
+ExecDBus=harbour-klangfont
 Permissions=Audio;Music;Downloads;UserDirs;PublicDir;RemovableMedia

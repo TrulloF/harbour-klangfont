@@ -12,6 +12,7 @@
 
 #include "klangfont.h"
 #include "filejobs.h"
+#include "openrequests.h"
 
 Q_DECL_EXPORT int main(int argc, char *argv[])
 {
@@ -26,16 +27,11 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     qmlRegisterUncreatableType<Klangfont>("harbour.klangfont", 1, 0, "Klangfont",
                                           QStringLiteral("use the klangfont context property"));
 
-    // MIDI files given on the command line ("Open with" from other apps)
-    QStringList startFiles;
-    const QStringList args = app->arguments();
-    for (int i = 1; i < args.size(); ++i) {
-        const QString &a = args.at(i);
-        if (a.startsWith('-'))
-            continue;
-        startFiles << (a.startsWith(QLatin1String("file://")) ? QUrl(a).toLocalFile()
-                                                              : QDir::current().absoluteFilePath(a));
-    }
+    // MIDI files to play: the command line ("Open with" when started that
+    // way) and D-Bus openUrl(), which also reaches an already running Klangfont.
+    OpenRequests openRequests;
+    openRequests.openUrl(app->arguments().mid(1));
+    openRequests.registerOnBus();
 
     Klangfont klangfont; // declared before the view, so it outlives the QML engine
     FileJobs fileJobs;
@@ -49,7 +45,7 @@ Q_DECL_EXPORT int main(int argc, char *argv[])
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->rootContext()->setContextProperty(QStringLiteral("appVersion"), QStringLiteral(APP_VERSION));
     view->rootContext()->setContextProperty(QStringLiteral("klangfont"), &klangfont);
-    view->rootContext()->setContextProperty(QStringLiteral("startFiles"), startFiles);
+    view->rootContext()->setContextProperty(QStringLiteral("openRequests"), &openRequests);
     view->rootContext()->setContextProperty(QStringLiteral("fileJobs"), &fileJobs);
     view->setSource(SailfishApp::pathToMainQml());
     view->showFullScreen();

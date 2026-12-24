@@ -8,7 +8,7 @@ CONFIG += sailfishapp_i18n c++11
 APP_VERSION = $$system("grep -m1 '^Version:' $$_PRO_FILE_PWD_/rpm/harbour-klangfont.spec | tr -s ' ' | cut -d' ' -f2 | tr -cd '[:alnum:].'")
 isEmpty(APP_VERSION): error("Could not read Version: from rpm/harbour-klangfont.spec")
 DEFINES += APP_VERSION=\\\"$$APP_VERSION\\\"
-QT += quick concurrent
+QT += quick concurrent dbus
 
 QMAKE_LFLAGS += -rdynamic
 # libfluidsynth (Chum package "fluidsynth") is opened at runtime with dlopen
@@ -18,13 +18,15 @@ SOURCES += src/harbour-klangfont.cpp \
     src/klangfont.cpp \
     src/midiinfo.cpp \
     src/filejobs.cpp \
-    src/fileops.cpp
+    src/fileops.cpp \
+    src/openrequests.cpp
 
 HEADERS += src/klangfont.h \
     src/fluidapi.h \
     src/midiinfo.h \
     src/filejobs.h \
-    src/fileops.h
+    src/fileops.h \
+    src/openrequests.h
 
 DISTFILES += qml/harbour-klangfont.qml \
     qml/cover/CoverPage.qml \
