@@ -432,17 +432,6 @@ Uses FluidSynth (LGPL-2.1).</translation>
         <translation>Loading …</translation>
     </message>
     <message numerus="yes">
-        <source>+ %n weitere SoundFont(s) im Stapel</source>
-        <translation>
-            <numerusform>+ %n more SoundFont in the stack</numerusform>
-            <numerusform>+ %n more SoundFonts in the stack</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Tippen, um eine SoundFont zu wählen</source>
-        <translation>Tap to choose a SoundFont</translation>
-    </message>
-    <message numerus="yes">
         <source>%n Stimme(n)</source>
         <translation>
             <numerusform>%n voice</numerusform>
