@@ -15,7 +15,7 @@ Klangfont needs the `fluidsynth` package from the [Sailfish OS Chum](https://git
 
 ## Build
 
-Sailfish SDK, target `SailfishOS-5.1.0.11-aarch64`. FluidSynth is not needed at build time: the app opens `libfluidsynth` at run time (`src/fluidapi.h`).
+Sailfish SDK, target `SailfishOS-5.2.0.23-aarch64`. FluidSynth is not needed at build time: the app opens `libfluidsynth` at run time (`src/fluidapi.h`).
 
 ```
 sfdk build
