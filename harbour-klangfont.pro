@@ -17,6 +17,8 @@ LIBS += -ldl
 SOURCES += src/harbour-klangfont.cpp \
     src/klangfont.cpp \
     src/midiinfo.cpp \
+    src/presetloader.cpp \
+    src/filecache.cpp \
     src/filejobs.cpp \
     src/fileops.cpp \
     src/openrequests.cpp
@@ -24,6 +26,8 @@ SOURCES += src/harbour-klangfont.cpp \
 HEADERS += src/klangfont.h \
     src/fluidapi.h \
     src/midiinfo.h \
+    src/presetloader.h \
+    src/filecache.h \
     src/filejobs.h \
     src/fileops.h \
     src/openrequests.h

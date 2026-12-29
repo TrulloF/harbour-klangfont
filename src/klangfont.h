@@ -13,6 +13,7 @@
 
 #include "fluidapi.h"
 #include "midiinfo.h"
+#include "presetloader.h"
 
 class Klangfont : public QObject
 {
@@ -151,11 +152,19 @@ signals:
     void lastFolderChanged();
 
 private:
-    struct LoadResult { void *synth = nullptr; QStringList failed; QString log; };
+    struct LoadResult {
+        void *synth = nullptr;
+        QStringList failed;
+        QString log;
+        QVector<PresetLoader::Preset> pinned;
+        QString prepared;   // the file whose instruments are loaded
+    };
 
     void scheduleReload();
     void reload();
     void onLoaded();
+    void prepare(const QString &path);
+    void warmUpSoundfonts();
     void startTrack(int index, qint64 startTick, bool play);
     void deletePlayer();
     void ensureDriver();
@@ -235,6 +244,16 @@ private:
     qint64 m_pendingSeek = -1;
     bool m_resumePlaying = false;
     QFutureWatcher<LoadResult> m_loadWatcher;
+    // instruments kept in memory for the file m_preparedPath
+    QVector<PresetLoader::Preset> m_pinned;
+    QString m_preparedPath;
+    QString m_preparingPath;
+    std::atomic<bool> m_abortPrepare{false};
+    // background reading of the SoundFonts, waits while instruments are loaded
+    QFuture<void> m_warmUp;
+    QStringList m_warmFonts;
+    std::atomic<bool> m_pauseWarmUp{false};
+    std::atomic<bool> m_abortWarmUp{false};
     QTimer m_reloadTimer;
     QTimer m_pollTimer;
     QTimer m_driverIdleTimer;

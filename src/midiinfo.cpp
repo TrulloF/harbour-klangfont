@@ -32,6 +32,7 @@ bool MidiInfo::load(const QString &path)
 {
     m_valid = false;
     m_tempo.clear();
+    m_setup.clear();
     m_totalTicks = 0;
     m_smpteTicksPerSecond = 0;
 
@@ -96,10 +97,17 @@ bool MidiInfo::load(const QString &path)
                     break;
             } else if (status == 0xf0 || status == 0xf7) {
                 const quint32 length = readVar(p, trackEnd);
+                if (status == 0xf0 && length > 1 && length <= trackEnd - p && p[length - 1] == 0xf7)
+                    m_setup.append({tick, status, 0, 0,
+                                    QByteArray(reinterpret_cast<const char *>(p), length - 1)});
                 advance(length);
             } else if (status >= 0x80) {
                 running = status;
                 const uchar kind = status & 0xf0;
+                if (kind == 0xc0 && trackEnd - p >= 1)
+                    m_setup.append({tick, status, uchar(p[0] & 0x7f), 0, QByteArray()});
+                else if (kind == 0xb0 && trackEnd - p >= 2 && (p[0] == 0 || p[0] == 32))
+                    m_setup.append({tick, status, p[0], uchar(p[1] & 0x7f), QByteArray()});
                 advance((kind == 0xc0 || kind == 0xd0) ? 1 : 2);
             } else {
                 break; // corrupt: data byte without running status
@@ -111,6 +119,8 @@ bool MidiInfo::load(const QString &path)
 
     std::stable_sort(m_tempo.begin(), m_tempo.end(),
                      [](const Tempo &a, const Tempo &b) { return a.tick < b.tick; });
+    std::stable_sort(m_setup.begin(), m_setup.end(),
+                     [](const Setup &a, const Setup &b) { return a.tick < b.tick; });
     m_valid = m_totalTicks > 0;
     return m_valid;
 }

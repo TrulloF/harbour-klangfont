@@ -18,3 +18,7 @@ translations/*.qm
 
 # Local notes for Claude Code, not published
 CLAUDE.md
+
+# test programs, built by hand
+tools/gaptest/gaptest
+tools/playertest/playertest

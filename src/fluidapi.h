@@ -88,6 +88,14 @@ struct FluidApi
     int (*set_polyphony)(void *synth, int polyphony) = nullptr;
     int (*set_gen)(void *synth, int chan, int param, float value) = nullptr;
 
+    int (*sfont_get_id)(void *sfont) = nullptr;
+    int (*pin_preset)(void *synth, int sfontId, int bank, int program) = nullptr;
+    int (*unpin_preset)(void *synth, int sfontId, int bank, int program) = nullptr;
+    int (*synth_cc)(void *synth, int chan, int control, int value) = nullptr;
+    int (*program_change)(void *synth, int chan, int program) = nullptr;
+    int (*synth_sysex)(void *synth, const char *data, int len, char *response, int *responseLen,
+                       int *handled, int dryrun) = nullptr;
+
     bool load()
     {
         handle = dlopen("libfluidsynth.so.3", RTLD_NOW | RTLD_LOCAL);
@@ -147,6 +155,12 @@ struct FluidApi
         KF_RESOLVE(set_interp_method, "fluid_synth_set_interp_method");
         KF_RESOLVE(set_polyphony, "fluid_synth_set_polyphony");
         KF_RESOLVE(set_gen, "fluid_synth_set_gen");
+        KF_RESOLVE(sfont_get_id, "fluid_sfont_get_id");
+        KF_RESOLVE(pin_preset, "fluid_synth_pin_preset");
+        KF_RESOLVE(unpin_preset, "fluid_synth_unpin_preset");
+        KF_RESOLVE(synth_cc, "fluid_synth_cc");
+        KF_RESOLVE(program_change, "fluid_synth_program_change");
+        KF_RESOLVE(synth_sysex, "fluid_synth_sysex");
 #undef KF_RESOLVE
         if (!ok) {
             dlclose(handle);

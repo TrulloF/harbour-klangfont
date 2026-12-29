@@ -1,4 +1,5 @@
 #include "klangfont.h"
+#include "filecache.h"
 
 #include <QDir>
 #include <QFile>
@@ -172,7 +173,12 @@ Klangfont::Klangfont(QObject *parent)
 
 Klangfont::~Klangfont()
 {
+    m_abortPrepare = true;
+    m_abortWarmUp = true;
+    m_warmUp.waitForFinished();
     m_loadWatcher.waitForFinished();
+    if (m_loading) // onLoaded() did not run any more
+        m_synth = m_loadWatcher.result().synth;
     deletePlayer();
     deleteDriver();
     if (m_synth)
@@ -557,7 +563,8 @@ void Klangfont::reload()
 {
     if (!available())
         return;
-    if (m_loadWatcher.isRunning()) {
+    if (m_loading) {
+        m_abortPrepare = true;
         m_reloadPending = true;
         return;
     }
@@ -574,6 +581,8 @@ void Klangfont::reload()
     void *oldSynth = m_synth;
     m_synth = nullptr;
     m_loading = true;
+    m_pauseWarmUp = true;
+    m_preparingPath.clear();
     emit loadingChanged();
 
     const FluidApi *api = &m_api;
@@ -601,11 +610,60 @@ void Klangfont::reload()
     }));
 }
 
+// Loads the instruments of a MIDI file in the background, then onLoaded()
+// starts it. Otherwise the audio thread would read them during playback.
+void Klangfont::prepare(const QString &path)
+{
+    deletePlayer();
+    deleteDriver();
+
+    // m_synth is not set while the instruments are read, so that nothing here
+    // waits for the synth's lock
+    void *synth = m_synth;
+    m_synth = nullptr;
+    m_loading = true;
+    m_pauseWarmUp = true;
+    m_abortPrepare = false;
+    m_preparingPath = path;
+    emit loadingChanged();
+
+    const FluidApi *api = &m_api;
+    const std::atomic<bool> *abort = &m_abortPrepare;
+    const QVector<PresetLoader::Preset> pinned = m_pinned;
+    m_loadWatcher.setFuture(QtConcurrent::run([api, synth, path, pinned, abort]() {
+        LoadResult result;
+        result.synth = synth;
+        result.pinned = pinned;
+        MidiInfo midi;
+        midi.load(path);
+        if (PresetLoader::load(*api, synth, midi.setup(), result.pinned, *abort))
+            result.prepared = path;
+        return result;
+    }));
+}
+
+void Klangfont::warmUpSoundfonts()
+{
+    if (m_warmFonts == m_soundfonts)
+        return;
+    m_abortWarmUp = true;
+    m_warmUp.waitForFinished();
+    m_abortWarmUp = false;
+    m_warmFonts = m_soundfonts;
+    const QStringList fonts = m_soundfonts;
+    const std::atomic<bool> *pause = &m_pauseWarmUp;
+    const std::atomic<bool> *abort = &m_abortWarmUp;
+    m_warmUp = QtConcurrent::run([fonts, pause, abort]() { FileCache::warmUp(fonts, *pause, *abort); });
+}
+
 void Klangfont::onLoaded()
 {
     const LoadResult result = m_loadWatcher.result();
     m_synth = result.synth;
+    m_pinned = result.pinned;
+    m_preparedPath = result.prepared;
     m_loading = false;
+    m_pauseWarmUp = false;
     emit loadingChanged();
 
     if (!result.failed.isEmpty()) {
@@ -636,7 +694,13 @@ void Klangfont::onLoaded()
         m_resumeTick = -1;
         if (!m_synth && m_state != Stopped)
             stop();
+        // have the current file ready before it is started
+        if (m_synth && m_state == Stopped && m_current >= 0 && m_current < m_playlist.size()
+                && m_preparedPath != m_playlist.at(m_current))
+            prepare(m_playlist.at(m_current));
     }
+    if (m_synth && !m_loading)
+        warmUpSoundfonts();
 }
 
 // ----------------------------------------------------------------- playlist
@@ -772,6 +836,8 @@ void Klangfont::startTrack(int index, qint64 startTick, bool play)
 
     if (m_loading) {
         // started again from onLoaded()
+        if (m_preparingPath != path)
+            m_abortPrepare = true;
         m_resumeTick = startTick;
         m_resumePlaying = play;
         setState(play ? Playing : Paused);
@@ -781,6 +847,14 @@ void Klangfont::startTrack(int index, qint64 startTick, bool play)
         setError(m_soundfonts.isEmpty() ? tr("Keine SoundFont ausgewählt.")
                                         : tr("Die SoundFonts konnten nicht geladen werden."));
         setState(Stopped);
+        return;
+    }
+
+    if (m_preparedPath != path) {
+        m_resumeTick = startTick;
+        m_resumePlaying = play;
+        setState(play ? Playing : Paused);
+        prepare(path);
         return;
     }
 
