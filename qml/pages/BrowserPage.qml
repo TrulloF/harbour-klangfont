@@ -1,5 +1,6 @@
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components"
 
 // Single-page file browser: folders open in place, so one back swipe
 // always returns to where the browser was opened.
@@ -66,6 +67,7 @@ Page {
     }
 
     onPathChanged: {
+        fileActions.countdowns.abort(page)
         reload()
         if (!soundfonts)
             klangfont.lastFolder = path
@@ -249,6 +251,13 @@ Page {
                 } else {
                     page.toggle(model.path)
                 }
+            }
+
+            CountdownRow {
+                countdowns: fileActions.countdowns
+                owner: page
+                path: model.path
+                target: item.contentItem
             }
 
             menu: ContextMenu {
